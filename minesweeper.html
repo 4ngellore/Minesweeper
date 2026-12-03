@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINESWEEPER // ARCADE EDITION</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-color: #0b0e14;
+            background-image:
+                linear-gradient(rgba(0, 245, 212, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 212, 0.04) 1px, transparent 1px);
+            background-size: 28px 28px;
+            color: #e6edf3;
+        }
+
+        .arcade-cabinet {
+            background: #151b26;
+            border: 2px solid #2b3648;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow:
+                0 24px 60px rgba(0, 0, 0, 0.75),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            max-width: 440px;
+            width: 100%;
+        }
+
+        .arcade-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #2b3648;
+        }
+
+        .arcade-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: #00f5d4;
+            text-shadow: 0 0 12px rgba(0, 245, 212, 0.45);
+        }
+
+        .arcade-tag {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: rgba(255, 190, 11, 0.15);
+            color: #ffbe0b;
+            border: 1px solid rgba(255, 190, 11, 0.4);
+        }
+
+        .hud-bar {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 10px;
+            background: #0d1117;
+            border: 1px solid #2b3648;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 18px;
+        }
+
+        .led-counter {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #ff4d6d;
+            background: #1a0b10;
+            border: 1px solid #4a1525;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-align: center;
+            letter-spacing: 0.08em;
+        }
+
+        .led-timer {
+            color: #00f5d4;
+            background: #071d1b;
+            border-color: #124540;
+        }
+
+        .face-btn {
+            background: #232d3f;
+            border: 2px solid #3c4c69;
+            border-radius: 10px;
+            width: 44px;
+            height: 44px;
+            font-size: 1.35rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.12s ease, border-color 0.2s ease;
+        }
+
+        .face-btn:hover {
+            border-color: #00f5d4;
+            transform: scale(1.06);
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 4px;
+            background: #0d1117;
+            padding: 8px;
+            border-radius: 12px;
+            border: 1px solid #2b3648;
+            margin-bottom: 16px;
+            user-select: none;
+        }
+
+        .cell {
+            aspect-ratio: 1 / 1;
+            border-radius: 6px;
+            border: none;
+            background: linear-gradient(145deg, #2b374b, #1f2837);
+            box-shadow:
+                inset 1px 1px 0 rgba(255, 255, 255, 0.14),
+                inset -2px -2px 0 rgba(0, 0, 0, 0.45);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #e6edf3;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.12s ease, transform 0.08s ease;
+        }
+
+        .cell:hover:not(.revealed) {
+            background: linear-gradient(145deg, #36455e, #263144);
+        }
+
+        .cell.revealed {
+            background: #10151e;
+            box-shadow: inset 0 0 0 1px #1d2534;
+            cursor: default;
+        }
+
+        .cell.mine {
+            background: #ff4d6d;
+            color: #0b0e14;
+            box-shadow: 0 0 14px rgba(255, 77, 109, 0.6);
+        }
+
+        .cell.flagged {
+            background: #272216;
+            box-shadow: inset 0 0 0 1.5px #ffbe0b;
+        }
+
+        .n1 { color: #38bdf8; }
+        .n2 { color: #4ade80; }
+        .n3 { color: #fb7185; }
+        .n4 { color: #c084fc; }
+        .n5 { color: #fbbf24; }
+        .n6 { color: #2dd4bf; }
+
+        .console-footer {
+            background: #0d1117;
+            border-left: 3px solid #00f5d4;
+            padding: 10px 12px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.78rem;
+            color: #9fb0c7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .console-footer strong {
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="arcade-cabinet">
+        <div class="arcade-header">
+            <span class="arcade-title">MINESWEEPER_JS</span>
+            <span class="arcade-tag">9×9 • 10 MINES</span>
+        </div>
+
+        <div class="hud-bar">
+            <div class="led-counter" id="minesLeft">💣 10</div>
+            <button type="button" class="face-btn" id="restartBtn" title="Нова гра">😎</button>
+            <div class="led-counter led-timer" id="timerBox">⏱ 000</div>
+        </div>
+
+        <div class="board" id="board"></div>
+
+        <div class="console-footer">
+            <span id="statusMsg"><strong>[READY]</strong> Перший клік завжди безпечний</span>
+            <span>ПКМ: 🚩</span>
+        </div>
+    </div>
+
+    <script src="minesweeper.js"></script>
+</body>
+</html>
